@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://gomasy.jp/">
     <meta property="og:image" content="https://gomasy.jp/icon.jpg">
@@ -12,63 +12,37 @@
     <link rel="icon" href="./favicon.ico">
   </head>
   <body>
-    <div class="container">
-      <div class="avatar">
-        <img src="icon.jpg">
-        <span>Gomasy</span>
-      </div>
-      <div class="accounts">
-        <div class="header">
-          <span>Accounts</span>
-        </div>
-        <div class="accounts-container">
-          <div class="account">
-            <a href="https://github.com/gomasy" target="_blank"><i>&#xf09b;</i>GitHub</a>
-          </div>
-          <div class="account">
-            <a href="https://bsky.app/profile/gomasy.jp" target="_blank"><i>&#xe671;</i>Bluesky</a>
-          </div>
-          <div class="account">
-            <a href="https://steamcommunity.com/id/gomasy" target="_blank"><i>&#xf1b6;</i>Steam</a>
-          </div>
-          <div class="account">
-            <a href="https://vaultcord.com/tools/discord-id-lookup?prefill=378157085524885506" target="_blank"><i>&#xf392;</i>Discord</a>
-          </div>
-          <div class="account">
-            <a href="https://don.gomasy.jp/@gomasy" target="_blank"><i>&#xf4f6;</i>Mastodon (don.gomasy.jp)</a>
-          </div>
-          <div class="account">
-            <a href="https://twitter.com/u597" target="_blank"><i>&#xf099;</i>Twitter (local only)</a>
-          </div>
-        </div>
-      </div>
-      <div class="services">
-        <div class="header">
-          <span>Services</span>
-        </div>
-        <div class="services-container">
-          <div class="service">
-            <a href="https://blog.gomasy.jp/" target="_blank"><i>&#xf781;</i>Blog</a>
-          </div>
-          <div class="service">
-            <a href="https://don.gomasy.jp/about/more" target="_blank"><i>&#xf4f6;</i>Mastodon Server (don.gomasy.jp)</a>
-          </div>
-          <div class="service">
-            <a href="https://repos.gomasy.jp/" target="_blank"><i>&#xf187;</i>Arch Linux Repository</a>
-          </div>
-        </div>
-      </div>
-      <div class="others">
-        <div class="header">
-          <span>Others</span>
-        </div>
-        <div class="others-container">
-          <div class="other">
-            <a href="https://status.gomasy.jp/" target="_blank"><i>&#xf09e;</i>Server Statuses</a>
-          </div>
-        </div>
-      </div>
-    </div>
+    <main class="container">
+      <header class="profile">
+        <img src="icon.jpg" alt="" width="1024" height="1024">
+        <h1>Gomasy</h1>
+      </header>
+      <section>
+        <h2>Accounts</h2>
+        <ul class="links links-grid">
+          <li><a href="https://github.com/gomasy" target="_blank"><i aria-hidden="true">&#xf09b;</i><span>GitHub</span></a></li>
+          <li><a href="https://bsky.app/profile/gomasy.jp" target="_blank"><i aria-hidden="true">&#xe671;</i><span>Bluesky</span></a></li>
+          <li><a href="https://steamcommunity.com/id/gomasy" target="_blank"><i aria-hidden="true">&#xf1b6;</i><span>Steam</span></a></li>
+          <li><a href="https://vaultcord.com/tools/discord-id-lookup?prefill=378157085524885506" target="_blank"><i aria-hidden="true">&#xf392;</i><span>Discord</span></a></li>
+          <li><a href="https://don.gomasy.jp/@gomasy" target="_blank"><i aria-hidden="true">&#xf4f6;</i><span>Mastodon <small>don.gomasy.jp</small></span></a></li>
+          <li><a href="https://twitter.com/u597" target="_blank"><i aria-hidden="true">&#xf099;</i><span>Twitter <small>local only</small></span></a></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Services</h2>
+        <ul class="links">
+          <li><a href="https://blog.gomasy.jp/" target="_blank"><i aria-hidden="true">&#xf781;</i><span>Blog</span></a></li>
+          <li><a href="https://don.gomasy.jp/about/more" target="_blank"><i aria-hidden="true">&#xf4f6;</i><span>Mastodon Server <small>don.gomasy.jp</small></span></a></li>
+          <li><a href="https://repos.gomasy.jp/" target="_blank"><i aria-hidden="true">&#xf187;</i><span>Arch Linux Repository</span></a></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Others</h2>
+        <ul class="links">
+          <li><a href="https://status.gomasy.jp/" target="_blank"><i aria-hidden="true">&#xf09e;</i><span>Server Statuses</span></a></li>
+        </ul>
+      </section>
+    </main>
     <script type="module" src="../index.js"></script>
   </body>
 </html>
