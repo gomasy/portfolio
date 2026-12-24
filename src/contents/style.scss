@@ -82,6 +82,7 @@ i {
     text-align: center;
 }
 
+.sky-switch,
 .links a {
     border-radius: 2px;
     color: var(--ink);
@@ -99,6 +100,46 @@ i {
 
     &:focus-visible {
         outline: 2px solid var(--line);
+    }
+}
+
+.sky-switch {
+    position: absolute;
+    top: .5rem;
+    right: .5rem;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 2.75rem;
+    padding: 0 .75rem;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-transform: capitalize;
+    cursor: pointer;
+
+    &[hidden] {
+        display: none;
+    }
+
+    i {
+        font-weight: 900; // required by the solid glyphs
+
+        &::before {
+            content: '\f186'; // moon
+
+            [data-time='dawn'] & {
+                content: '\f6c4'; // cloud-sun
+            }
+
+            [data-time='day'] & {
+                content: '\f185'; // sun
+            }
+
+            [data-time='dusk'] & {
+                content: '\f6c3'; // cloud-moon
+            }
+        }
     }
 }
 

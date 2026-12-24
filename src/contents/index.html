@@ -11,8 +11,18 @@
       // Sets <html data-time> before the first paint. ?time=dawn|day|dusk|night previews a scene.
       (() => {
         const themeColors = { dawn: '#9db4cc', day: '#c6d8da', dusk: '#141a36', night: '#081120' }; // top of --sky in style.scss
+        const times = Object.keys(themeColors);
         const root = document.documentElement;
-        const preview = new URLSearchParams(location.search).get('time');
+        const storageKey = 'sky-time';
+
+        // sessionStorage throws when storage is blocked
+        const load = () => {
+          try { return sessionStorage.getItem(storageKey); } catch { return ''; }
+        };
+        const choose = (time) => {
+          chosen = time;
+          try { sessionStorage.setItem(storageKey, time); } catch {}
+        };
 
         const currentTime = () => {
           const hour = new Date().getHours();
@@ -21,16 +31,42 @@
           if (hour < 17) return 'day';
           return 'dusk';
         };
+        const nextTime = () => times[(times.indexOf(root.dataset.time) + 1) % times.length];
+
+        // empty while following the clock
+        let chosen = [new URLSearchParams(location.search).get('time'), load()]
+          .find((time) => times.includes(time)) ?? '';
+        let button;
 
         const update = () => {
-          const time = Object.hasOwn(themeColors, preview) ? preview : currentTime();
+          if (chosen === currentTime()) choose('');
+          const time = chosen || currentTime();
           // even an unchanged value would trigger the observer in sky.js
           if (root.dataset.time !== time) root.dataset.time = time;
           document.querySelector('meta[name="theme-color"]').content = themeColors[time];
+          if (button) {
+            button.querySelector('span').textContent = time;
+            button.setAttribute('aria-label', `Background: ${time}`);
+            button.title = `Switch to ${nextTime()}`;
+          }
         };
 
         update();
         setInterval(update, 30000);
+
+        document.addEventListener('DOMContentLoaded', () => {
+          button = document.querySelector('.sky-switch');
+          button.addEventListener('click', () => {
+            choose(nextTime());
+            // otherwise ?time would win over the choice on reload
+            const url = new URL(location);
+            url.searchParams.delete('time');
+            history.replaceState(null, '', url);
+            update();
+          });
+          update();
+          button.hidden = false;
+        });
       })();
     </script>
     <title>Gomasy's portfolio</title>
@@ -39,6 +75,7 @@
     <link rel="icon" href="./favicon.ico">
   </head>
   <body>
+    <button class="sky-switch" type="button" hidden><i aria-hidden="true"></i><span></span></button>
     <main class="container">
       <header class="profile">
         <img src="icon.jpg" alt="" width="1024" height="1024">
