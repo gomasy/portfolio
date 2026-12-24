@@ -2,21 +2,74 @@
 
 @import url(https://fonts.googleapis.com/css2?family=Cabin:wght@400..600&display=swap);
 
+// registered as colors so that they can fade along with the sky
+@property --ink {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #e8f2f2;
+}
+
+@property --line {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #9fcfc6;
+}
+
+// night is the default
+html {
+    --ink: #e8f2f2;
+    --line: #9fcfc6;
+    --sky: linear-gradient(#081120, #0e2032 50%, #1d3c4d);
+    color-scheme: dark;
+    transition: --ink 4s, --line 4s;
+
+    &[data-time='dawn'] {
+        --ink: #1c2638;
+        --line: #4a4966;
+        --sky: linear-gradient(#9db4cc, #d8cfd8 50%, #f3d6c6);
+        color-scheme: light;
+    }
+
+    &[data-time='day'] {
+        --ink: #0c242c;
+        --line: #102e37;
+        --sky: linear-gradient(#c6d8da, #bcd2da 50%, #a3bccb);
+        color-scheme: light;
+    }
+
+    &[data-time='dusk'] {
+        --ink: #f6eeea;
+        --line: #e6bda9;
+        --sky: linear-gradient(#141a36, #383154 50%, #7a4a50);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        transition: none;
+    }
+}
+
 html, body {
     height: 100%;
 }
 
 body {
     display: flex;
-    color: #0c242c;
+    // visible until the sky is rendered, or without WebGL
+    background: var(--sky) fixed;
+    color: var(--ink);
     font-family: 'Cabin', sans-serif;
     line-height: 1.4;
 }
 
-.vanta-canvas {
-    position: fixed !important;
-    width: 100% !important;
-    height: 100% !important;
+.sky {
+    position: fixed;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
 }
 
 i {
@@ -31,7 +84,7 @@ i {
 
 .links a {
     border-radius: 2px;
-    color: #0c242c;
+    color: var(--ink);
 
     span {
         text-decoration: underline transparent 1px;
@@ -45,7 +98,7 @@ i {
     }
 
     &:focus-visible {
-        outline: 2px solid #102e37;
+        outline: 2px solid var(--line);
     }
 }
 
@@ -68,7 +121,7 @@ i {
         width: 13rem;
         height: 13rem;
         margin: 0 auto 1rem;
-        border: 2px solid #102e37;
+        border: 2px solid var(--line);
         border-radius: 50%;
     }
 
@@ -87,7 +140,7 @@ section + section {
 h2 {
     margin: 0 0 .6rem;
     padding-bottom: .3rem;
-    border-bottom: 1px solid #102e37;
+    border-bottom: 1px solid var(--line);
     font-size: 1.375rem;
     font-weight: 500;
     line-height: 1.2;

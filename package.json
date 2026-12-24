@@ -20,8 +20,6 @@
         "@parcel/transformer-sass": "2.16.4",
         "normalize.css": "^8.0.1",
         "parcel": "^2.16.4",
-        "sass": "^2.3.0",
-        "three.js": "^0.77.1",
-        "vanta": "^0.5.24"
+        "sass": "^2.3.0"
     }
 }

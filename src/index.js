@@ -1,6 +1,5 @@
-import * as THREE from 'three';
-import vanta from 'vanta/dist/vanta.clouds.min';
 import { track } from '@minimal-analytics/ga4';
+import sky from './sky';
 
 import 'normalize.css';
 import '@fortawesome/fontawesome-free/css/brands.min.css';
@@ -9,8 +8,4 @@ import './contents/style.scss';
 
 track('G-VCTBDL25V3');
 
-vanta({
-    el: 'body',
-    skyColor: 0xc8ceca,
-    THREE: THREE,
-});
+sky();
