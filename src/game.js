@@ -1,5 +1,7 @@
 // Fish swim behind the card. Catching one, or the fish button, starts a round.
 
+import { load, save } from './storage';
+
 const ROUND = 30; // seconds
 const COOLDOWN = 1.5; // seconds in which a late tap does not start another round
 const STORAGE_KEY = 'fish-best';
@@ -17,14 +19,6 @@ const pickKind = () => {
     const kinds = Object.values(KINDS);
     let rest = random(0, kinds.reduce((sum, { chance }) => sum + chance, 0));
     return kinds.find(({ chance }) => (rest -= chance) < 0);
-};
-
-// localStorage throws when storage is blocked
-const loadBest = () => {
-    try { return Number(localStorage.getItem(STORAGE_KEY)) || 0; } catch { return 0; }
-};
-const saveBest = (best) => {
-    try { localStorage.setItem(STORAGE_KEY, best); } catch {}
 };
 
 export default function game() {
@@ -50,7 +44,7 @@ export default function game() {
     let effects = [];
     let playing = false;
     let score = 0;
-    let best = loadBest();
+    let best = Number(load(STORAGE_KEY)) || 0;
     let left = 0;
     let cooldown = 0;
     let clock = 0;
@@ -240,7 +234,7 @@ export default function game() {
         const record = score > best;
         if (record) {
             best = score;
-            saveBest(best);
+            save(STORAGE_KEY, best);
         }
         playing = false;
         cooldown = COOLDOWN;
