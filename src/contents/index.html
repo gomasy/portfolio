@@ -62,6 +62,7 @@
       <header class="profile">
         <img src="icon.jpg" alt="" width="1024" height="1024">
         <h1>Gomasy</h1>
+        <button class="play" type="button" aria-label="Play the fish game" title="Play" hidden><i aria-hidden="true"></i></button>
         <button class="theme-switch" type="button" hidden><i aria-hidden="true"></i><span></span></button>
       </header>
       <main>
@@ -91,6 +92,11 @@
           </ul>
         </section>
       </main>
+    </div>
+    <div class="game-panel" role="group" aria-label="Fish game" tabindex="-1" hidden>
+      <p role="status"></p>
+      <button class="game-again" type="button">Play again</button>
+      <button class="game-close" type="button">Close</button>
     </div>
     <script type="module" src="../index.js"></script>
   </body>

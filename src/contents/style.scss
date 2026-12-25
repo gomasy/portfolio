@@ -7,6 +7,7 @@
     --cloth: #212a3b;
     --ink: #f8f0e3;
     --accent: #9adbd3;
+    --puffer: #e8695c;
     color-scheme: dark;
 }
 
@@ -15,6 +16,7 @@ html {
     --cloth: #fffaf0;
     --ink: #26303d;
     --accent: #12687a;
+    --puffer: #ef7463;
     color-scheme: light;
 
     @media (prefers-color-scheme: dark) {
@@ -40,6 +42,18 @@ body {
     background: var(--ground);
     color: var(--ink);
     font: 500 1.0625rem/1.4 'Zen Maru Gothic', sans-serif;
+}
+
+.game {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+
+    .game-open & {
+        cursor: crosshair;
+        touch-action: none;
+    }
 }
 
 .page {
@@ -143,6 +157,7 @@ button,
     }
 }
 
+.play,
 .theme-switch {
     position: absolute;
     z-index: 1;
@@ -153,6 +168,18 @@ button,
     height: 2.75rem;
     padding: 0;
     border-radius: 50%;
+}
+
+.play {
+    left: 1.75rem;
+
+    i::before {
+        content: '\f578'; // fish
+    }
+
+    .game-open & {
+        visibility: hidden;
+    }
 }
 
 .theme-switch {
@@ -204,6 +231,58 @@ button,
 
     small {
         display: block;
+    }
+}
+
+.game-panel {
+    position: fixed;
+    z-index: 2;
+    bottom: 1rem;
+    left: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem;
+    max-width: calc((100vw - 36rem) / 2 - 2rem); // beside the card
+    padding: .5rem;
+    border: 3px solid var(--ink);
+    border-radius: 1.5rem;
+    background: var(--cloth);
+
+    p {
+        margin: 0;
+        padding: .25rem .625rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: pre-line;
+    }
+
+    button {
+        min-height: 2.75rem;
+        padding: 0 .75rem;
+        border-radius: 1rem;
+        font-weight: 700;
+    }
+}
+
+// no room beside the card, so only the name stays while playing
+@media (max-width: 59.99rem) {
+    .game-open {
+        main {
+            display: none;
+        }
+
+        .page {
+            padding-bottom: 2.5rem;
+        }
+    }
+
+    .game-panel {
+        right: 1rem;
+        justify-content: center;
+        width: fit-content;
+        max-width: none;
+        margin: auto;
     }
 }
 
