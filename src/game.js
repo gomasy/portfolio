@@ -1,9 +1,9 @@
 // Fish swim behind the card. Catching one, or the fish button, starts a round.
 
+import ranking from './ranking';
 import { load, save } from './storage';
 
-const ROUND = 30; // seconds
-const COOLDOWN = 1.5; // seconds in which a late tap does not start another round
+const ROUND = 30; // seconds; the API refuses rounds under 25
 const STORAGE_KEY = 'fish-best';
 // chance: relative; speed: px/s; size: half the body length in px
 const KINDS = {
@@ -29,6 +29,7 @@ export default function game() {
     const status = panel.querySelector('p');
     const againButton = panel.querySelector('.game-again');
     const closeButton = panel.querySelector('.game-close');
+    const leaderboard = ranking(panel);
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
     canvas.className = 'game';
@@ -46,7 +47,6 @@ export default function game() {
     let score = 0;
     let best = Number(load(STORAGE_KEY)) || 0;
     let left = 0;
-    let cooldown = 0;
     let clock = 0;
     let last = 0;
     let frame = 0;
@@ -181,7 +181,6 @@ export default function game() {
         const step = Math.min((now - last) / 1000, .1); // no jump after a pause
         last = now;
         clock += step;
-        cooldown -= step;
 
         for (const one of fish) one.x += one.speed * one.direction * step;
         fish = fish.filter((one) => {
@@ -201,10 +200,10 @@ export default function game() {
         run();
     };
 
-    // with reduced motion, only during a round and its cooldown
+    // with reduced motion, only during a round and its last effects
     const run = () => {
         cancelAnimationFrame(frame);
-        if (playing || cooldown > 0 || !reduceMotion.matches) frame = requestAnimationFrame(tick);
+        if (playing || effects.length || !reduceMotion.matches) frame = requestAnimationFrame(tick);
     };
 
     const populate = () => {
@@ -225,6 +224,7 @@ export default function game() {
         panel.hidden = false;
         panel.focus({ preventScroll: true }); // not "Quit", which a held Enter key would press
         showScore();
+        leaderboard.begin();
         populate();
         run();
     };
@@ -237,11 +237,11 @@ export default function game() {
             save(STORAGE_KEY, best);
         }
         playing = false;
-        cooldown = COOLDOWN;
         status.setAttribute('aria-live', 'polite');
         setStatus(`Score ${score}\n${record ? 'New best!' : `Best ${best}`}`);
         againButton.hidden = false;
         closeButton.textContent = 'Close';
+        leaderboard.finish(score);
     };
 
     const close = () => {
@@ -250,6 +250,7 @@ export default function game() {
         root.classList.remove('game-open');
         if (panel.contains(document.activeElement)) playButton.focus({ preventScroll: true });
         panel.hidden = true;
+        leaderboard.hide();
         populate();
     };
 
@@ -271,7 +272,7 @@ export default function game() {
     });
     // not pointerdown, which also fires when a touch scrolls the page
     canvas.addEventListener('click', ({ clientX, clientY }) => {
-        if (!playing && cooldown <= 0 && fishAt(clientX, clientY)) start();
+        if (panel.hidden && fishAt(clientX, clientY)) start();
     });
     playButton.addEventListener('click', start);
     againButton.addEventListener('click', start);
@@ -279,8 +280,9 @@ export default function game() {
     closeButton.addEventListener('click', ({ detail }) => {
         if (detail < 2) close();
     });
-    window.addEventListener('keydown', ({ key }) => {
-        if (key === 'Escape') close();
+    window.addEventListener('keydown', ({ key, target }) => {
+        // in the name field, Escape may only cancel an IME conversion
+        if (key === 'Escape' && target.localName !== 'input') close();
     });
     window.addEventListener('resize', resize);
     reduceMotion.addEventListener('change', run);
