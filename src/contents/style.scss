@@ -277,13 +277,6 @@ input,
     flex: 1 0 100%;
     min-width: 0;
 
-    .ranking-period::after {
-        content: '\f0ec'; // right-left
-        margin-left: .5rem;
-        font-family: var(--fa-family-classic);
-        font-size: .875rem;
-    }
-
     p:empty {
         display: none;
     }
@@ -304,7 +297,7 @@ input,
     }
 
     ol {
-        max-height: min(16rem, 26vh);
+        max-height: min(16rem, 32vh);
         margin: 0;
         padding: 0 .625rem;
         overflow-y: auto;
