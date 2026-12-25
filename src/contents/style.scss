@@ -1,230 +1,215 @@
 @charset 'utf-8';
 
-@import url(https://fonts.googleapis.com/css2?family=Cabin:wght@400..600&display=swap);
+@import url(https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap);
 
-// registered as colors so that they can fade along with the sky
-@property --ink {
-    syntax: '<color>';
-    inherits: true;
-    initial-value: #e8f2f2;
-}
-
-@property --line {
-    syntax: '<color>';
-    inherits: true;
-    initial-value: #9fcfc6;
-}
-
-// night is the default
-html {
-    --ink: #e8f2f2;
-    --line: #9fcfc6;
-    --sky: linear-gradient(#081120, #0e2032 50%, #1d3c4d);
+@mixin dark {
+    --ground: #2b5560;
+    --cloth: #212a3b;
+    --ink: #f8f0e3;
+    --accent: #9adbd3;
     color-scheme: dark;
-    transition: --ink 4s, --line 4s;
+}
 
-    &[data-time='dawn'] {
-        --ink: #1c2638;
-        --line: #4a4966;
-        --sky: linear-gradient(#9db4cc, #d8cfd8 50%, #f3d6c6);
-        color-scheme: light;
+html {
+    --ground: #99c9bd; // background of icon.jpg
+    --cloth: #fffaf0;
+    --ink: #26303d;
+    --accent: #12687a;
+    color-scheme: light;
+
+    @media (prefers-color-scheme: dark) {
+        &:not([data-theme='light']) {
+            @include dark;
+        }
     }
 
-    &[data-time='day'] {
-        --ink: #0c242c;
-        --line: #102e37;
-        --sky: linear-gradient(#c6d8da, #bcd2da 50%, #a3bccb);
-        color-scheme: light;
-    }
-
-    &[data-time='dusk'] {
-        --ink: #f6eeea;
-        --line: #e6bda9;
-        --sky: linear-gradient(#141a36, #383154 50%, #7a4a50);
+    &[data-theme='dark'] {
+        @include dark;
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    html {
-        transition: none;
-    }
+*, ::before, ::after {
+    box-sizing: border-box;
 }
 
-html, body {
-    height: 100%;
+[hidden] {
+    display: none !important;
 }
 
 body {
-    display: flex;
-    // visible until the sky is rendered, or without WebGL
-    background: var(--sky) fixed;
+    background: var(--ground);
     color: var(--ink);
-    font-family: 'Cabin', sans-serif;
-    line-height: 1.4;
+    font: 500 1.0625rem/1.4 'Zen Maru Gothic', sans-serif;
 }
 
-.sky {
-    position: fixed;
-    z-index: -1;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100vh;
+.page {
+    position: relative;
+    width: calc(100% - 1.5rem);
+    max-width: 36rem;
+    margin: 5.5rem auto 2.5rem;
+    padding: 0 clamp(2.25rem, 9vw, 4.5rem) 3.5rem;
+    border-radius: 2.5rem;
+    background: var(--cloth);
+
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        inset: .75rem;
+        border: 3px solid var(--ink);
+        border-radius: 1.75rem;
+        pointer-events: none;
+    }
+
+    &::after {
+        inset: calc(.75rem + 7px);
+        border-width: 2px;
+        border-radius: calc(1.75rem - 7px);
+    }
+}
+
+.profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .75rem;
+
+    img {
+        position: relative;
+        z-index: 1; // above the lines
+        width: 8rem;
+        height: auto;
+        margin-top: -4rem;
+        border: 3px solid var(--ink);
+        border-radius: 50%;
+        box-shadow: 0 0 0 .5rem var(--cloth);
+    }
+}
+
+h1, h2 {
+    margin: 0;
+    font-family: 'Mochiy Pop One', 'Zen Maru Gothic', sans-serif;
+    font-weight: 400;
+    line-height: 1.1;
+}
+
+h1 {
+    font-size: clamp(2rem, 9vw, 4rem);
+    letter-spacing: -.02em;
+}
+
+h2 {
+    margin-bottom: .5rem;
+    color: var(--accent);
+    font-size: 1.25rem;
+}
+
+main,
+section + section {
+    margin-top: 2rem;
 }
 
 i {
     // the variables survive major bumps, unlike the versioned family names
     font-family: var(--fa-family-classic), var(--fa-family-brands);
+    font-size: 1.5rem;
     font-style: normal;
+    font-weight: 400;
     line-height: 1;
-    // fixed width so that labels line up regardless of the glyph
-    flex: 0 0 1.5rem;
+    flex: 0 0 1.75rem; // lines the labels up
     text-align: center;
 }
 
-.sky-switch,
+button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+button,
 .links a {
-    border-radius: 2px;
-    color: var(--ink);
+    transition: background-color .15s, color .15s;
 
-    span {
-        text-decoration: underline transparent 1px;
-        text-underline-offset: .25em;
-        transition: text-decoration-color .2s;
-    }
-
-    &:hover span,
-    &:focus-visible span {
-        text-decoration-color: currentColor;
+    &:hover {
+        background: var(--accent);
+        color: var(--cloth);
     }
 
     &:focus-visible {
-        outline: 2px solid var(--line);
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
     }
 }
 
-.sky-switch {
+.theme-switch {
     position: absolute;
-    top: .5rem;
-    right: .5rem;
-    display: flex;
-    align-items: center;
-    gap: .4rem;
-    min-height: 2.75rem;
-    padding: 0 .75rem;
-    border: 0;
-    background: none;
-    font: inherit;
-    text-transform: capitalize;
-    cursor: pointer;
-
-    &[hidden] {
-        display: none;
-    }
-
-    i {
-        font-weight: 900; // required by the solid glyphs
-
-        &::before {
-            content: '\f186'; // moon
-
-            [data-time='dawn'] & {
-                content: '\f6c4'; // cloud-sun
-            }
-
-            [data-time='day'] & {
-                content: '\f185'; // sun
-            }
-
-            [data-time='dusk'] & {
-                content: '\f6c3'; // cloud-moon
-            }
-        }
-    }
+    z-index: 1;
+    top: 1.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
 }
 
-.container {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 30rem;
-    // auto margins center vertically without clipping the top on short screens
-    margin: auto;
-    padding: 2.5rem 1.5rem;
-}
+.theme-switch {
+    right: 1.75rem;
 
-.profile {
-    margin-bottom: 2.5rem;
-    text-align: center;
-
-    img {
-        display: block;
-        box-sizing: border-box;
-        width: 13rem;
-        height: 13rem;
-        margin: 0 auto 1rem;
-        border: 2px solid var(--line);
-        border-radius: 50%;
+    i::before {
+        content: '\f042'; // circle-half-stroke
     }
 
-    h1 {
-        margin: 0;
-        font-size: 2.25rem;
-        font-weight: 500;
-        line-height: 1.1;
+    // for screen readers only
+    span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
     }
-}
-
-section + section {
-    margin-top: 2rem;
-}
-
-h2 {
-    margin: 0 0 .6rem;
-    padding-bottom: .3rem;
-    border-bottom: 1px solid var(--line);
-    font-size: 1.375rem;
-    font-weight: 500;
-    line-height: 1.2;
 }
 
 .links {
-    margin: 0;
+    margin: 0 -.625rem; // lines the icons up with the headings
     padding: 0;
     list-style: none;
 
     a {
         display: flex;
-        align-items: baseline;
-        padding: .3rem 0;
-        outline-offset: 2px;
-        font-size: 1.125rem;
+        align-items: center;
+        gap: .625rem;
+        min-height: 3rem;
+        padding: .25rem .625rem;
+        border-radius: .875rem;
+        color: inherit;
+        font-size: 1.1875rem;
+        font-weight: 700;
+        line-height: 1.2;
         text-decoration: none;
     }
 
     small {
-        display: inline-block; // keeps the note out of the underline
-        margin-left: .15rem;
-        font-size: .9375rem;
-    }
-
-    i {
-        margin-right: .5rem;
+        display: inline-block;
+        font-size: .875rem;
+        font-weight: 500;
     }
 }
 
 .links-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(max-content, 1fr));
-    column-gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+
+    small {
+        display: block;
+    }
 }
 
-@media (max-width: 28rem) {
-    .profile img {
-        width: 11rem;
-        height: 11rem;
-    }
-
-    .links-grid {
-        grid-template-columns: 1fr;
+@media (prefers-reduced-motion: reduce) {
+    button,
+    .links a {
+        transition: none;
     }
 }

@@ -6,65 +6,48 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://gomasy.jp/">
     <meta property="og:image" content="https://gomasy.jp/icon.jpg">
-    <meta name="theme-color" content="#081120">
+    <meta name="color-scheme" content="light dark">
+    <!-- --ground in style.scss -->
+    <meta name="theme-color" content="#99c9bd" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#2b5560" media="(prefers-color-scheme: dark)">
     <script>
-      // Sets <html data-time> before the first paint. ?time=dawn|day|dusk|night previews a scene.
+      // Runs before the first paint. data-theme is set only while it differs from the system setting.
       (() => {
-        const themeColors = { dawn: '#9db4cc', day: '#c6d8da', dusk: '#141a36', night: '#081120' }; // top of --sky in style.scss
-        const times = Object.keys(themeColors);
         const root = document.documentElement;
-        const storageKey = 'sky-time';
-
-        // sessionStorage throws when storage is blocked
-        const load = () => {
-          try { return sessionStorage.getItem(storageKey); } catch { return ''; }
-        };
-        const choose = (time) => {
-          chosen = time;
-          try { sessionStorage.setItem(storageKey, time); } catch {}
-        };
-
-        const currentTime = () => {
-          const hour = new Date().getHours();
-          if (hour < 5 || hour >= 19) return 'night';
-          if (hour < 7) return 'dawn';
-          if (hour < 17) return 'day';
-          return 'dusk';
-        };
-        const nextTime = () => times[(times.indexOf(root.dataset.time) + 1) % times.length];
-
-        // empty while following the clock
-        let chosen = [new URLSearchParams(location.search).get('time'), load()]
-          .find((time) => times.includes(time)) ?? '';
+        const storageKey = 'theme';
+        const systemDark = matchMedia('(prefers-color-scheme: dark)');
+        const metas = [...document.querySelectorAll('meta[name="theme-color"]')];
+        const [light, dark] = metas.map((meta) => meta.content);
+        const system = () => (systemDark.matches ? 'dark' : 'light');
+        const current = () => root.dataset.theme ?? system();
+        const next = () => (current() === 'dark' ? 'light' : 'dark');
         let button;
 
-        const update = () => {
-          if (chosen === currentTime()) choose('');
-          const time = chosen || currentTime();
-          // even an unchanged value would trigger the observer in sky.js
-          if (root.dataset.time !== time) root.dataset.time = time;
-          document.querySelector('meta[name="theme-color"]').content = themeColors[time];
-          if (button) {
-            button.querySelector('span').textContent = time;
-            button.setAttribute('aria-label', `Background: ${time}`);
-            button.title = `Switch to ${nextTime()}`;
-          }
+        const apply = (theme) => {
+          if (theme && theme !== system()) root.dataset.theme = theme;
+          else delete root.dataset.theme;
+          metas.forEach((meta) => { meta.content = { light, dark }[current()]; });
+          if (button) button.querySelector('span').textContent = `${next()} mode`;
         };
 
-        update();
-        setInterval(update, 30000);
+        // localStorage throws when storage is blocked
+        let chosen;
+        try { chosen = localStorage.getItem(storageKey); } catch {}
+        apply(chosen);
+
+        systemDark.addEventListener('change', () => apply(chosen));
 
         document.addEventListener('DOMContentLoaded', () => {
-          button = document.querySelector('.sky-switch');
+          button = document.querySelector('.theme-switch');
           button.addEventListener('click', () => {
-            choose(nextTime());
-            // otherwise ?time would win over the choice on reload
-            const url = new URL(location);
-            url.searchParams.delete('time');
-            history.replaceState(null, '', url);
-            update();
+            apply(next());
+            chosen = root.dataset.theme;
+            try {
+              if (chosen) localStorage.setItem(storageKey, chosen);
+              else localStorage.removeItem(storageKey);
+            } catch {}
           });
-          update();
+          apply(chosen);
           button.hidden = false;
         });
       })();
@@ -75,38 +58,40 @@
     <link rel="icon" href="./favicon.ico">
   </head>
   <body>
-    <button class="sky-switch" type="button" hidden><i aria-hidden="true"></i><span></span></button>
-    <main class="container">
+    <div class="page">
       <header class="profile">
         <img src="icon.jpg" alt="" width="1024" height="1024">
         <h1>Gomasy</h1>
+        <button class="theme-switch" type="button" hidden><i aria-hidden="true"></i><span></span></button>
       </header>
-      <section>
-        <h2>Accounts</h2>
-        <ul class="links links-grid">
-          <li><a href="https://github.com/gomasy" target="_blank"><i aria-hidden="true">&#xf09b;</i><span>GitHub</span></a></li>
-          <li><a href="https://bsky.app/profile/gomasy.jp" target="_blank"><i aria-hidden="true">&#xe671;</i><span>Bluesky</span></a></li>
-          <li><a href="https://steamcommunity.com/id/gomasy" target="_blank"><i aria-hidden="true">&#xf1b6;</i><span>Steam</span></a></li>
-          <li><a href="https://vaultcord.com/tools/discord-id-lookup?prefill=378157085524885506" target="_blank"><i aria-hidden="true">&#xf392;</i><span>Discord</span></a></li>
-          <li><a href="https://don.gomasy.jp/@gomasy" target="_blank"><i aria-hidden="true">&#xf4f6;</i><span>Mastodon <small>don.gomasy.jp</small></span></a></li>
-          <li><a href="https://twitter.com/u597" target="_blank"><i aria-hidden="true">&#xf099;</i><span>Twitter <small>local only</small></span></a></li>
-        </ul>
-      </section>
-      <section>
-        <h2>Services</h2>
-        <ul class="links">
-          <li><a href="https://blog.gomasy.jp/" target="_blank"><i aria-hidden="true">&#xf781;</i><span>Blog</span></a></li>
-          <li><a href="https://don.gomasy.jp/about/more" target="_blank"><i aria-hidden="true">&#xf4f6;</i><span>Mastodon Server <small>don.gomasy.jp</small></span></a></li>
-          <li><a href="https://repos.gomasy.jp/" target="_blank"><i aria-hidden="true">&#xf187;</i><span>Arch Linux Repository</span></a></li>
-        </ul>
-      </section>
-      <section>
-        <h2>Others</h2>
-        <ul class="links">
-          <li><a href="https://status.gomasy.jp/" target="_blank"><i aria-hidden="true">&#xf09e;</i><span>Server Statuses</span></a></li>
-        </ul>
-      </section>
-    </main>
+      <main>
+        <section>
+          <h2>Accounts</h2>
+          <ul class="links links-grid">
+            <li><a href="https://github.com/gomasy" target="_blank"><i aria-hidden="true">&#xf09b;</i><span>GitHub</span></a></li>
+            <li><a href="https://bsky.app/profile/gomasy.jp" target="_blank"><i aria-hidden="true">&#xe671;</i><span>Bluesky</span></a></li>
+            <li><a href="https://steamcommunity.com/id/gomasy" target="_blank"><i aria-hidden="true">&#xf1b6;</i><span>Steam</span></a></li>
+            <li><a href="https://vaultcord.com/tools/discord-id-lookup?prefill=378157085524885506" target="_blank"><i aria-hidden="true">&#xf392;</i><span>Discord</span></a></li>
+            <li><a href="https://don.gomasy.jp/@gomasy" target="_blank"><i aria-hidden="true">&#xf4f6;</i><span>Mastodon <small>don.gomasy.jp</small></span></a></li>
+            <li><a href="https://twitter.com/u597" target="_blank"><i aria-hidden="true">&#xf099;</i><span>Twitter <small>local only</small></span></a></li>
+          </ul>
+        </section>
+        <section>
+          <h2>Services</h2>
+          <ul class="links">
+            <li><a href="https://blog.gomasy.jp/" target="_blank"><i aria-hidden="true">&#xf781;</i><span>Blog</span></a></li>
+            <li><a href="https://don.gomasy.jp/about/more" target="_blank"><i aria-hidden="true">&#xf4f6;</i><span>Mastodon Server <small>don.gomasy.jp</small></span></a></li>
+            <li><a href="https://repos.gomasy.jp/" target="_blank"><i aria-hidden="true">&#xf187;</i><span>Arch Linux Repository</span></a></li>
+          </ul>
+        </section>
+        <section>
+          <h2>Others</h2>
+          <ul class="links">
+            <li><a href="https://status.gomasy.jp/" target="_blank"><i aria-hidden="true">&#xf09e;</i><span>Server Statuses</span></a></li>
+          </ul>
+        </section>
+      </main>
+    </div>
     <script type="module" src="../index.js"></script>
   </body>
 </html>
