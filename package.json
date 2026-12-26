@@ -21,5 +21,10 @@
         "normalize.css": "^8.0.1",
         "parcel": "^2.16.4",
         "sass": "^2.3.0"
+    },
+    "overrides": {
+     "@mischnic/json-sourcemap": {
+        "@lezer/lr": "1.4.13"
+      }
     }
 }
