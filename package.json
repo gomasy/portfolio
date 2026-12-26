@@ -21,5 +21,8 @@
         "normalize.css": "^8.0.1",
         "parcel": "^2.16.4",
         "sass": "^2.3.0"
+    },
+    "resolutions": {
+        "@lezer/lr": "1.4.13"
     }
 }
