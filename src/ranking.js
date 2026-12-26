@@ -41,8 +41,6 @@ export default function ranking(panel) {
     const begin = () => {
         hide();
         round = {
-            // a larger window holds more fish, so each has its own board
-            board: window.matchMedia('(max-width: 59.99rem)').matches ? 'small' : 'large',
             id: request('rounds', { method: 'POST' }).then((body) => body.round).catch(() => null),
         };
     };
@@ -50,7 +48,7 @@ export default function ranking(panel) {
     const finish = async (score) => {
         const current = round;
         try {
-            const [id, scores] = await Promise.all([current.id, request(`scores?board=${current.board}`)]);
+            const [id, scores] = await Promise.all([current.id, request('scores')]);
             if (current !== round) return;
             current.score = score;
             form.hidden = !id || score < 1;
@@ -68,7 +66,7 @@ export default function ranking(panel) {
             const { rank, scores } = await request('scores', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ round: await current.id, board: current.board, name, score: current.score }),
+                body: JSON.stringify({ round: await current.id, name, score: current.score }),
             });
             save(STORAGE_KEY, name);
             if (current !== round) return;
